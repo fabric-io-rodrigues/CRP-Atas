@@ -1,0 +1,51 @@
+name: Publicar site
+
+on:
+  release:
+    types: [published]
+  push:
+    branches: [master, main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  montar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Baixar a base da última release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p dados
+          TAG=$(gh release view --repo "$GITHUB_REPOSITORY" --json tagName -q .tagName)
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern 'atas.db.gz' --dir dados --clobber
+          python3 .github/scripts/meta.py dados/atas.db.gz "$TAG" > dados/meta.json
+          cat dados/meta.json
+
+      - name: Versionar o service worker
+        run: sed -i "s/__VERSAO__/${GITHUB_SHA::8}-$(jq -r .versao dados/meta.json)/" sw.js
+
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: .
+
+  publicar:
+    needs: montar
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v4
