@@ -280,12 +280,21 @@ export function tiposReuniao(ano) {
                  GROUP BY 1 ORDER BY n DESC`, ano ? [+ano] : []);
 }
 
+function seisContendo(trecho, limite = 20) {
+  const dig = (trecho || "").replace(/\D/g, "");
+  if (dig.length < 8 || /[^\d.\/-]/.test(trecho)) return [];
+  return linhas(`SELECT sei FROM processo WHERE replace(replace(replace(sei, '.', ''), '/', ''), '-', '') LIKE ? AND sei <> ? LIMIT ?`,
+    [`%${dig}%`, trecho, limite]).map((r) => r.sei);
+}
+
 export function consultaFts(texto) {
   const partes = [];
   for (let tok of (texto || "").match(/"[^"]+"|\S+/g) || []) {
     const prefixo = tok.endsWith("*") && !tok.startsWith('"');
     tok = tok.replace(/^"|"$/g, "").replace(/\*$/, "").replace(/"/g, '""').trim();
-    if (tok) partes.push(`"${tok}"${prefixo ? "*" : ""}`);
+    if (!tok) continue;
+    const seis = seisContendo(tok);
+    partes.push(seis.length ? `(${[tok, ...seis].map((s) => `"${s}"`).join(" OR ")})` : `"${tok}"${prefixo ? "*" : ""}`);
   }
   return partes.join(" ");
 }
