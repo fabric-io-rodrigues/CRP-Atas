@@ -58,9 +58,10 @@ async function rotear() {
 }
 
 /* ================================================================ componentes */
+const dicaDispositivo = (d) => [d.titulo ? d.ref : "", d.resumo ? `${d.resumo} (resumo editorial, não oficial)` : "", d.trecho ? `Na ata: "${d.trecho}"` : ""].filter(Boolean).join("\n\n");
 function cartaoEvento(e, { naAta = false, naLinha = false, borda = true } = {}) {
   const proc = [e.rotulo_processo, e.numero_interno ? "nº " + e.numero_interno : ""].filter(Boolean).join(" ") || "Processo (sem número no texto)";
-  const disp = e.dispositivos.map((d) => `<a class="etq acento" href="#/processos?disp=${encodeURIComponent(d.chave)}&dispr=${encodeURIComponent(d.rotulo)}" title="${esc(d.trecho)}">${esc((d.norma_grupo !== "Código de Ética" ? d.norma_grupo + ", " : "") + d.rotulo)}</a>`).join("");
+  const disp = e.dispositivos.map((d) => `<a class="etq acento disp" href="#/processos?disp=${encodeURIComponent(d.chave)}&dispr=${encodeURIComponent(d.nome)}" title="${esc(dicaDispositivo(d))}">${d.titulo ? `${esc(d.titulo)} <span class="ref">${esc(d.ref)}</span>` : esc(d.ref)}</a>`).join("");
   const pens = e.penalidades.map((p) => etq(`${PEN[p.tipo] || p.tipo}${p.anuidades ? ` · ${p.anuidades} anuidade(s)` : ""}${p.dias ? ` · ${p.dias} dias` : ""}`)).join("");
   const pessoas = (l) => l.map((p) => `<a href="#/pessoa?k=${encodeURIComponent(p.chave)}">${esc(p.nome)}</a>`).join(", ");
   const cor = resInfo(e.resultado).cor;
@@ -192,8 +193,8 @@ ROTAS.inicio = () => {
       <div class="cartao" style="flex: 2 1 400px; min-width: 0">
         <h2>Dispositivos mais citados em condenações</h2>
         <p class="sub">Código de Ética (Res. CFP 10/2005), salvo indicação. Toque para listar os processos.</p>
-        <div class="barras-h">${r.dispositivos.map((d) => `<a class="barra-h" href="#/processos?disp=${encodeURIComponent(d.chave)}&dispr=${encodeURIComponent(`art. ${d.artigo || "?"}${d.alinea ? ` "${d.alinea}"` : ""}`)}" title="${d.condenacoes} condenação(ões); ${d.citacoes} citação(ões) no total">
-          <span class="r">art. ${esc(d.artigo || "?")}${d.alinea ? ` "${esc(d.alinea)}"` : ""}${d.norma !== "Código de Ética" ? ` <span class="muted peq">${esc(d.norma)}</span>` : ""}</span>
+        <div class="barras-h">${r.dispositivos.map((d) => `<a class="barra-h" href="#/processos?disp=${encodeURIComponent(d.chave)}&dispr=${encodeURIComponent(d.nome)}" title="${esc([d.resumo, `${d.condenacoes} condenação(ões); ${d.citacoes} citação(ões) no total`].filter(Boolean).join("\n\n"))}">
+          <span class="r">${d.titulo ? `${esc(d.titulo)}<span class="ref">${esc(d.ref)}</span>` : esc(d.ref)}</span>
           <span class="trilho"><span style="width:${Math.round((d.condenacoes / maxD) * 100)}%"></span></span><span class="n">${d.condenacoes}</span></a>`).join("")}</div>
       </div>
       <div class="cartao col-larga" style="flex: 3 1 520px">
@@ -427,7 +428,7 @@ ROTAS.processos = (p) => {
         <span><span class="tit">${esc(x.numeros.join(" · ") || "(sem número no texto)")}</span>${x.sei ? `<br><span class="sei">SEI ${esc(x.sei)}</span>` : ""}
           <br><span class="peq muted">${x.n_eventos} deliberação(ões) · última ${fmtData(x.ultima)}</span></span>
         <span style="display:flex;flex-direction:column;gap:6px">${etqRes(x.ultimo_resultado)}<span class="peq muted">${esc((x.ultima_decisao || x.ultimo_parecer || "").slice(0, 150))}</span>
-          ${x.penalidades.length || x.dispositivos.length ? `<span class="etqs">${x.penalidades.map((k) => etq(PEN[k] || k)).join("")}${x.dispositivos.slice(0, 4).map((d) => etq(d, "acento")).join("")}</span>` : ""}</span>
+          ${x.penalidades.length || x.dispositivos.length ? `<span class="etqs">${x.penalidades.map((k) => etq(PEN[k] || k)).join("")}${x.dispositivos.slice(0, 4).map((d) => `<span class="etq acento disp" title="${esc(d.titulo ? d.ref : "")}">${esc(d.nome)}</span>`).join("")}</span>` : ""}</span>
       </a>`).join("")}</div>` : `<div class="vazio">Nenhum processo com esses filtros.</div>`}</div>
     ${paginacao(pagN, paginas, (n) => ir("processos", { ...p, pag: n }))}`;
   const f = $("#f");

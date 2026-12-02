@@ -12,7 +12,8 @@ Site de dados abertos das atas do CRP-05 (RJ). Sem servidor: o SQLite oficial em
 - Teste local: copie `atas.db.gz` para `dados/`, rode `python3 .github/scripts/meta.py dados/atas.db.gz local > dados/meta.json`
   e `python -m http.server`.
 - Regras: no celular (≤ 760 px) não pode haver rolagem vertical; "acompanhar processo" fica só no localStorage
-  (nada de processo específico no código); o site deve funcionar com bases antigas (tabelas novas são opcionais);
+  (nada de processo específico no código); base e site andam juntos (sem compatibilidade com bases antigas; publicar a base antes do site);
   textos de normas são literais e resumos aparecem como "resumo editorial, não oficial".
-- Tabelas de normas (quando presentes): `norma`, `norma_dispositivo` (texto, resumo), e em `evento_dispositivo`
+- Tabelas de normas: `norma`, `norma_dispositivo` (texto, titulo, resumo), e em `evento_dispositivo`
   as colunas `norma_id`, `dispositivo_id`, `vinculo`.
+- Dispositivo citado: `titulo` com a referência em letra pequena; sem `titulo` (norma sem texto), só a referência.

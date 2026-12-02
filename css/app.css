@@ -113,6 +113,8 @@ h3 { margin: 0; font-size: 15px; font-weight: 600; }
 .etq .p { width: 8px; height: 8px; border-radius: 50%; flex: none; }
 a.etq:hover { text-decoration: none; border-color: var(--acento); }
 .etqs { display: flex; flex-wrap: wrap; gap: 6px; }
+.etq.disp { white-space: normal; }
+.etq .ref { font-family: var(--mono); font-size: 11px; opacity: .75; white-space: nowrap; }
 .sei { font-family: var(--mono); font-size: 12.5px; color: var(--tinta-3); }
 
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 18px; border-radius: 12px; border: 1.5px solid var(--forte); background: var(--sup); color: var(--tinta); font-weight: 600; cursor: pointer; }
@@ -171,12 +173,13 @@ a.etq:hover { text-decoration: none; border-color: var(--acento); }
 .dica .l i { width: 12px; height: 2px; display: inline-block; margin-right: 6px; vertical-align: middle; }
 .dica .l b { font-family: var(--mono); font-weight: 500; }
 .barras-h { display: flex; flex-direction: column; gap: 9px; }
-.barra-h { display: grid; grid-template-columns: minmax(80px, 34%) 1fr 34px; align-items: center; gap: 12px; color: var(--tinta); }
+.barra-h { display: grid; grid-template-columns: minmax(120px, 46%) 1fr 34px; align-items: center; gap: 12px; color: var(--tinta); }
 .barra-h:hover { text-decoration: none; color: var(--tinta); }
 .barra-h .trilho { height: 16px; background: var(--sup-3); border-radius: 4px; overflow: hidden; }
 .barra-h .trilho span { display: block; height: 100%; background: var(--r3); border-radius: 4px; }
 .barra-h .n { font-family: var(--mono); font-size: 13px; text-align: right; }
-.barra-h .r { font-size: 13.5px; font-weight: 500; }
+.barra-h .r { font-size: 13.5px; font-weight: 500; line-height: 1.25; }
+.barra-h .r .ref { display: block; font-family: var(--mono); font-size: 11px; font-weight: 400; color: var(--tinta-3); }
 .calor { display: grid; gap: 3px; font-family: var(--mono); font-size: 11.5px; }
 .calor span { height: 30px; display: flex; align-items: center; justify-content: center; border-radius: 5px; }
 .calor .cab-c { color: var(--tinta-3); height: auto; }

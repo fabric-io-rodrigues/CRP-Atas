@@ -50,6 +50,9 @@ function rotuloDispositivo(d) {
   return s;
 }
 export const chaveDispositivo = (d) => `${d.norma_grupo}|${artigoNorm(d.artigo) || ""}|${alineaNorm(d.alinea) || ""}`;
+const prefixoNorma = (d) => (d.norma_grupo !== "Código de Ética" ? d.norma_grupo + ", " : "");
+export const refDispositivo = (d) => prefixoNorma(d) + d.rotulo;
+export const nomeDispositivo = (d) => d.titulo || refDispositivo(d);
 
 /* --------------------------------------------------------------- abertura */
 export async function lerMeta() {
@@ -126,8 +129,9 @@ export function eventos() {
     const evs = linhas(`SELECT e.*, a.titulo AS ata_titulo, a.tipo_reuniao AS ata_tipo
                         FROM evento e JOIN ata a ON a.id = e.ata_id ORDER BY e.data, e.id`);
     const porId = new Map(evs.map((e) => { e.dispositivos = []; e.penalidades = []; e.presentes = []; e.impedidos = []; return [e.id, e]; }));
-    for (const d of linhas("SELECT * FROM evento_dispositivo")) {
+    for (const d of linhas("SELECT d.*, nd.titulo, nd.resumo FROM evento_dispositivo d LEFT JOIN norma_dispositivo nd ON nd.id = d.dispositivo_id")) {
       d.norma_grupo = normaGrupo(d.norma); d.rotulo = rotuloDispositivo(d); d.chave = chaveDispositivo(d);
+      d.ref = refDispositivo(d); d.nome = nomeDispositivo(d);
       porId.get(d.evento_id)?.dispositivos.push(d);
     }
     for (const p of linhas("SELECT * FROM penalidade")) porId.get(p.evento_id)?.penalidades.push(p);
@@ -183,8 +187,8 @@ function resumoProcesso(k, evs) {
     numeros.push(`${e.rotulo_processo || ""} ${e.numero_interno}`.trim());
   }
   const nums = new Set(evs.filter((e) => e.numero_interno).map((e) => numNorm(e.numero_interno)));
-  const disp = [];
-  for (const e of evs) for (const d of e.dispositivos) if (!disp.includes(d.rotulo)) disp.push(d.rotulo);
+  const disp = [], dispVistos = new Set();
+  for (const e of evs) for (const d of e.dispositivos) if (!dispVistos.has(d.chave)) { dispVistos.add(d.chave); disp.push(d); }
   const primeiro = evs.find((e) => e.rotulo_processo) || evs[0];
   return {
     chave: k, sei: evs.find((e) => e.sei)?.sei || null, numeros,
@@ -215,7 +219,9 @@ export function resumo() {
       for (const d of e.dispositivos) {
         if (vistos.has(d.chave)) continue;
         vistos.add(d.chave);
-        const x = disp.get(d.chave) || { chave: d.chave, norma: d.norma_grupo, artigo: artigoNorm(d.artigo), alinea: alineaNorm(d.alinea), condenacoes: 0, citacoes: 0 };
+        const x = disp.get(d.chave) || { chave: d.chave, norma: d.norma_grupo, artigo: artigoNorm(d.artigo), alinea: alineaNorm(d.alinea),
+          rotulo: d.rotulo, ref: d.ref, titulo: d.titulo, nome: d.nome, resumo: d.resumo, condenacoes: 0, citacoes: 0 };
+        if (!x.titulo && d.titulo) Object.assign(x, { titulo: d.titulo, nome: d.nome, resumo: d.resumo });
         x.citacoes++;
         if (e.resultado === "condenacao") x.condenacoes++;
         disp.set(d.chave, x);
