@@ -15,9 +15,9 @@ citados, penalidades, presentes e impedidos), processos com linha do tempo, comi
 
 ## Dados
 
-A base é publicada como **release** deste repositório (arquivo `atas.db.gz`). A cada release nova, o
-GitHub Actions (`.github/workflows/pages.yml`) baixa a base, gera `dados/meta.json` e publica o site
-no GitHub Pages. O repositório guarda só o código do site.
+A base é publicada como **release** deste repositório (arquivo `atas.db.gz`). A cada push no `master` ou
+disparo manual, o GitHub Actions (`.github/workflows/pages.yml`) baixa a base da última release, gera
+`dados/meta.json` e publica o site no GitHub Pages. O repositório guarda só o código do site.
 
 Fonte: atas publicadas no Portal da Transparência do CRP-05. A extração é literal: cada item guarda o
 trecho da ata de onde saiu e só entra na base se esse trecho confere com o texto da ata. PDFs escaneados
@@ -27,7 +27,8 @@ documentos oficiais.
 ## Publicar (uma vez)
 
 1. Em *Settings › Pages*, escolha **Source: GitHub Actions**.
-2. Crie uma release com o arquivo `atas.db.gz` anexado (ou rode o script de publicação da base).
+2. Crie uma release com o arquivo `atas.db.gz` anexado e dispare o workflow `pages.yml` no `master`
+   (o script de publicação da base faz os dois).
 
 ## Rodar localmente
 
